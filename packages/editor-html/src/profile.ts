@@ -266,6 +266,23 @@ export function serializeContentAst(nodes: readonly HtmlAstNode[]): string {
 }
 
 /** Common browser/server decision boundary after each adapter constructs a normalized AST. */
+/** URL schemes are case-insensitive; cms-body-v2 stores http and https in lower case. */
+export const lowerCaseHttpScheme = (href: string) =>
+  href.replace(/^https?:/i, (scheme) => scheme.toLowerCase());
+function lowerCaseLinkScheme(node: HtmlAstNode): HtmlAstNode {
+  if (node.type === 'text') return node;
+  return {
+    ...node,
+    attributes:
+      node.tag === 'a'
+        ? node.attributes.map((a) =>
+            a.name === 'href' ? { ...a, value: lowerCaseHttpScheme(a.value) } : a,
+          )
+        : node.attributes,
+    children: node.children.map(lowerCaseLinkScheme),
+  };
+}
+
 export function acceptContentAst(
   nodes: readonly HtmlAstNode[],
   profile: ContentProfile,
@@ -273,7 +290,9 @@ export function acceptContentAst(
 ): ContentResult {
   const diagnostics = [...parserDiagnostics, ...evaluateContentPolicy(nodes, profile)];
   if (diagnostics.some((d) => d.severity === 'error')) return { status: 'rejected', diagnostics };
-  const html = serializeContentAst(nodes);
+  const html = serializeContentAst(
+    profile.id === 'cms-body-v1' ? nodes : nodes.map(lowerCaseLinkScheme),
+  );
   const parsed = parseHtml(html, { referenceLinks: true, maxInputLength: profile.maxInputBytes });
   if (parsed.diagnostics.length)
     return {

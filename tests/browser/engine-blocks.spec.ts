@@ -206,3 +206,13 @@ test('cancelling a host link picker returns focus and the selection to the edito
   // Typing replaces the words that were selected when Link was pressed.
   await expect(html(page)).toHaveText('<p>! paragraph</p><p>Second paragraph</p>');
 });
+
+test('an address typed with an upper-case scheme is stored in lower case', async ({ page }) => {
+  await select(page, 0, 0, 5);
+  await button(page, 'Link').click();
+  await linkField(page).fill('HTTPS://example.com/A');
+  await linkField(page).press('Enter');
+  await expect(html(page)).toHaveText(
+    '<p><a href="https://example.com/A">First</a> paragraph</p><p>Second paragraph</p>',
+  );
+});

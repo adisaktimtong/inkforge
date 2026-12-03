@@ -202,3 +202,24 @@ test('canonical output of cms-body-v2 is accepted again and unchanged', () => {
     assert.equal(canonical(expected, styled), expected, 'idempotent: ' + expected);
   }
 });
+
+test('cms-body-v2 writes the http(s) scheme in lower case; cms-body-v1 keeps it as typed', () => {
+  assert.equal(
+    canonical(
+      '<p><a href="HTTPS://Outside.example/A?Q=1">x</a> <a href="Http://outside.example">y</a></p>',
+    ),
+    '<p><a href="https://Outside.example/A?Q=1">x</a> <a href="http://outside.example">y</a></p>',
+  );
+  // The canonical form is accepted unchanged.
+  assert.equal(
+    canonical('<p><a href="https://Outside.example/A?Q=1">x</a></p>'),
+    '<p><a href="https://Outside.example/A?Q=1">x</a></p>',
+  );
+  // Other schemes and stored references are not touched.
+  assert.equal(
+    canonical('<p><a href="mailto:Help@Example.org">x</a></p>'),
+    '<p><a href="mailto:Help@Example.org">x</a></p>',
+  );
+  const result = parseContentHtml('<p><a href="HTTPS://outside.example">x</a></p>', v1);
+  assert.equal(result.canonicalHtml, '<p><a href="HTTPS://outside.example">x</a></p>');
+});

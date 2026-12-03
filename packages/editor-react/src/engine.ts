@@ -1,6 +1,6 @@
 'use client';
 import * as React from 'react';
-import { isProfileHref, type ContentProfile } from '@inkforge/editor-html';
+import { isProfileHref, lowerCaseHttpScheme, type ContentProfile } from '@inkforge/editor-html';
 import type {
   ControllerCommand,
   EngineBookmark,
@@ -346,7 +346,10 @@ const EngineContent = React.forwardRef<HTMLDivElement, InkforgeEngineEditorProps
           : {
               kind: 'setLink',
               range: bookmark.selection,
-              href: link.href,
+              href:
+                contentProfile && contentProfile.id !== 'cms-body-v1'
+                  ? lowerCaseHttpScheme(link.href)
+                  : link.href,
               ...(link.target === '_blank' ? { target: '_blank' as const } : {}),
             },
       );
@@ -354,7 +357,9 @@ const EngineContent = React.forwardRef<HTMLDivElement, InkforgeEngineEditorProps
     }
     function submitLink() {
       if (!linkDraft || !contentProfile) return;
-      const href = linkDraft.value.trim();
+      const typed = linkDraft.value.trim();
+      // The stored form of cms-body-v2 has a lower-case http(s) scheme.
+      const href = contentProfile.id === 'cms-body-v1' ? typed : lowerCaseHttpScheme(typed);
       if (!isProfileHref(href, contentProfile)) {
         setLinkDraft({ ...linkDraft, error: 'Enter an address this content may link to.' });
         return;
