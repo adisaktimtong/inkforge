@@ -223,3 +223,14 @@ test('cms-body-v2 writes the http(s) scheme in lower case; cms-body-v1 keeps it 
   const result = parseContentHtml('<p><a href="HTTPS://outside.example">x</a></p>', v1);
   assert.equal(result.canonicalHtml, '<p><a href="HTTPS://outside.example">x</a></p>');
 });
+
+test('an encoded carriage return stays encoded in text and is a line break in a code block', () => {
+  for (const [input, expected] of [
+    ['<p>a&#13;b</p>', '<p>a&#13;b</p>'],
+    ['<p>a&#x0D;b</p>', '<p>a&#13;b</p>'],
+    ['<pre>a&#13;b</pre>', '<pre>a<br>b</pre>'],
+  ]) {
+    assert.equal(canonical(input), expected, input);
+    assert.equal(canonical(expected), expected, 'idempotent: ' + expected);
+  }
+});

@@ -91,5 +91,6 @@ export function sanitizeContentHtml(
     ALLOW_DATA_ATTR: false,
     ALLOWED_URI_REGEXP: /^(?:https?:\/\/|mailto:|tel:|cms-ref:|cms-route:)/,
   });
-  return parseContentHtml(clean, profile, ownerDocument);
+  // The sanitizer writes a carriage return raw; the canonical form encodes it (see escape).
+  return parseContentHtml(String(clean).replace(/\r/g, '&#13;'), profile, ownerDocument);
 }

@@ -40,10 +40,13 @@ export interface HtmlSerializeOptions {
   referenceLinks?: boolean;
 }
 
+// A carriage return in text is written as &#13;: written raw it would read back as a line feed.
 const escape = (value: string, attribute = false) =>
   value.replace(
-    attribute ? /[&<>"']/g : /[&<>]/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c,
+    attribute ? /[&<>"']/g : /[&<>\r]/g,
+    (c) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '\r': '&#13;' })[c] ??
+      c,
   );
 const safeUrl = (url: string, referenceLinks = false) =>
   (referenceLinks &&

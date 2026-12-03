@@ -86,7 +86,8 @@ export function sanitizeContentHtml(input: string, profile: ContentProfile): Con
     allowedSchemes: ['http', 'https', 'mailto', 'tel', 'cms-ref', 'cms-route'],
     allowProtocolRelative: false,
   });
-  return parseContentHtml(clean, profile);
+  // The sanitizer writes a carriage return raw; the canonical form encodes it (see escape).
+  return parseContentHtml(clean.replace(/\r/g, '&#13;'), profile);
 }
 
 /** Host resolves authorization/locale/current asset identity; stored references never reach public hrefs. */
